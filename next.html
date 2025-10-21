@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<link rel="stylesheet" href="next.css">
+<body>
+    <div class="loing">
+        <div class="login_healder">login</div>
+
+        <form action="" class="login_form">
+            <input type="text" placeholder="username" class="username">
+            <input type="text" placeholder="password" class="password">
+            <button class="login_btn">➡️</button><br>
+        </form>
+        <div class="response">hhdhd</div>
+    </div>
+
+
+    <div class="general">
+        <div>
+            <p class="chatwith"></p>
+        </div>
+        <div>
+            <h2 class="welcom"></h2>
+        </div>
+    </div>
+    <div class="body">
+        <div class="maintanance"></div>
+        <div class="usersdisplay"></div>
+        
+
+        <div class="displaymassage">
+            <div class="chatbox"></div>
+            <form action="">
+                <input type="text" class="sendInput" placeholder="type your massage here" disabled>
+                <button class="sendBtn" disabled>⬆️</button>
+            </form>
+        </div>
+    </div>
+
+
+    <button class="signup">sign up</button><br>
+    <form action="" class="form">
+        <input type="text" class="signup_input"><br>
+        <input type="text" class="signup_passwoed"><br>
+        <button class="signup_btn">submite</button>
+    </form>
+
+    <button class="boti"></button>
+    <div class="ai_bot">
+        <button class="cancel">❌</button>
+
+       <div class="botchat1"></div>
+       <form action="" class="botchat2">
+       <input type="text" class="botinput">
+       <button class="botbtn">⬆️ </button>
+       </form>
+    </div>
+
+
+    <div class="display">➕</div>
+    <div class="masc">❌</div>
+
+
+</body>
+<script>
+
+   
+
+
+    let currentUser = null
+    let activeChatUser = null
+
+    const signe =JSON.parse(localStorage.getItem("signe")) || [];
+    const owners =JSON.parse(localStorage.getItem("owners")) || [];
+    const communication =JSON.parse(localStorage.getItem("communication")) || [];
+    const onlineUsers = JSON.parse(localStorage.getItem("onlineUsers")) || [];
+
+   
+    const welcom = document.querySelector(".welcom");
+    const maintanance = document.querySelector(".maintanance")
+    const chatwith = document.querySelector(".chatwith")
+    const username = document.querySelector(".username");
+    const password = document.querySelector(".password")
+    const login_btn = document.querySelector(".login_btn");
+    const usersdisplay = document.querySelector('.usersdisplay');
+    const chatbox = document.querySelector('.chatbox')
+    const receaver = document.querySelector(".receaver");
+    const sendInput = document.querySelector(".sendInput");
+    const sendBtn = document.querySelector(".sendBtn")
+
+    const signup = document.querySelector(".signup");
+    const form = document.querySelector(".form");
+    const signup_input = document.querySelector(".signup_input");
+    const signup_passwoed = document.querySelector(".signup_passwoed");
+    const signup_btn = document.querySelector(".signup_btn");
+
+    const ai_bot =document.querySelector(".ai_bot")
+   const boti = document.querySelector(".boti");
+   const cancel = document.querySelector(".cancel");
+   const botchat1 = document.querySelector(".botchat1");
+   const botinput = document.querySelector(".botinput");
+   const botbtn = document.querySelector(".botbtn")
+
+   const display = document.querySelector(".display");
+   const masc = document.querySelector(".masc")
+   const response = document.querySelector(".response")
+   
+
+
+
+    function saveToLocalStorage(){
+        localStorage.setItem("signe",JSON.stringify(signe));
+        localStorage.setItem("owners", JSON.stringify(owners));
+        localStorage.setItem("communication", JSON.stringify(communication));
+        localStorage.setItem("onlineUsers", JSON.stringify(onlineUsers))
+    }
+
+
+
+    display.onclick = function(){
+       if(usersdisplay.style.display == "block"){
+            usersdisplay.style.display = "none"
+        }else{
+            usersdisplay.style.display = "block"
+        }
+        
+     
+    }
+
+    masc.onclick= function(){
+        if(maintanance.style.display == "block"){
+            maintanance.style.display = "none"
+        }else{
+            maintanance.style.display = "block"
+        }
+
+    }
+
+
+
+
+
+    function sign() {
+        const username = signup_input.value.trim();
+        const password = signup_passwoed.value.trim()
+
+        if (username === "" || password === "") {
+            // alert("enter signup details")
+            return
+        } else {
+            const exists = signe.find(u => u.currentUser === username);
+            if (exists) {
+                alert("usernname already exist")
+                return;
+            }
+            const obj = {
+                currentUser: username,
+                pass: password
+            };
+
+            signe.push(obj);
+            alert("signup successfull");
+            signup_input.value = "";
+            signup_passwoed.value = "";
+            saveToLocalStorage()
+
+
+            console.log(signe);
+
+        }
+
+
+    }
+    signup_btn.onclick = function (e) {
+        e.preventDefault()
+        sign()
+        displayUsers()
+        form.style.display = "none"
+    }
+
+
+    signup.onclick = function (e) {
+        e.preventDefault();
+        form.style.display =
+            form.style.display === "block" ? "none" : "block"
+    }
+
+
+
+
+
+    login_btn.onclick = function (e) {
+        e.preventDefault()
+
+        const user = username.value.trim();
+        const pass = password.value.trim()
+
+        if (!user || !pass) return alert("Enter username and password");
+        const validuser = signe.find(u => u.currentUser === user && u.pass === pass);
+
+        if (!validuser) {
+            // alert("invalide login cridentials");
+             response.textContent = "invalide login cridentials"
+             response.style.color = "red"
+            return;
+            
+        }
+        if(validuser){
+             response.textContent = "login successfull"
+             response.style.color = "white"
+        }
+
+        currentUser = user;
+
+        console.log(currentUser);
+
+        if (!owners.includes(user)) {
+            owners.push(user);
+        }
+        welcom.innerHTML = `Welcom ${user}`;
+        // welcom.style.marginLeft="100px"
+        chatwith.innerHTML = ""
+
+        onlineUsers[currentUser] = true;
+
+        saveToLocalStorage()
+
+
+        // loadreceaver()
+        loadMessages()
+        clicktodisplay()
+        disableInput()
+        sign(user)
+        displayUsers()
+
+    }
+
+
+    function displayUsers() {
+        maintanance.innerHTML = "";
+        signe.forEach(user => {
+            const disc = document.createElement("div");
+
+            disc.innerHTML = `
+                <div class="pin">
+              <strong style="font-size: 16px; color: #333;">${user.currentUser}</strong><br>
+                <small style="color: black;">${user.pass}</small>
+              </div>
+          `;
+
+            maintanance.appendChild(disc);
+        });
+    }
+
+    function disableInput() {
+        sendInput.disabled = true;
+        sendBtn.disabled = true
+
+    }
+    function enableInput() {
+        sendInput.disabled = false;
+        sendBtn.disabled = false;
+        sendInput.focus()
+
+    }
+
+    function clicktodisplay() {
+        usersdisplay.innerHTML = ""
+        owners.forEach((m) => {
+            if (m !== currentUser) {
+                const disc = document.createElement("p")
+                disc.classList.add("cave")
+                disc.value = m;
+                disc.innerHTML = m;
+
+                const dot = document.createElement("span")
+                dot.style.height = "10px";
+                dot.style.width = "10px";
+                dot.style.borderRadius = "50%";
+                dot.style.display = "inline-block";
+                dot.style.marginRight = "8px";
+                dot.value = m
+                dot.style.background = onlineUsers[m] ? "red" : "gray"
+
+                const unreadCount = getUnreadCount(m);
+                const badge = document.createElement("span");
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                    badge.style.background = "green";
+                    badge.style.color = "white";
+                    badge.style.borderRadius = "50%";
+                    badge.style.padding = "2px 6px";
+                    badge.style.marginLeft = "8px";
+                    badge.style.fontSize = "12px";
+                }
+
+
+                disc.innerHTML = ""
+                disc.append(dot)
+
+                disc.append(m)
+                if (unreadCount > 0) disc.appendChild(badge)
+
+                disc.onclick = () => openChat(m);
+                usersdisplay.appendChild(disc)
+                enableInput()
+                
+
+            }
+
+        })
+    }
+    function getUnreadCount(user) {
+        return communication.filter(m =>
+            m.to === currentUser && m.from === user && !m.read
+        ).length;
+    }
+
+    function openChat(user) {
+        activeChatUser = user;
+        chatwith.textContent = "Chat with " + user;
+
+        communication.forEach(m => {
+            if (m.from === user && m.to === currentUser) {
+                m.read = true;
+            }
+        });
+        saveToLocalStorage()
+        loadMessages();
+        clicktodisplay()
+        enableInput()
+
+    }
+
+
+    // function loadreceaver() {
+    //     receaver.innerHTML = ""
+    //     owners.forEach((e) => {
+    //         if (e !== currentUser) {
+    //             const opt = document.createElement("option")
+    //             opt.value = e;
+    //             opt.innerHTML = e;
+    //             receaver.appendChild(opt)
+    //         }
+    //     })
+    // }
+
+    const now = new Date();
+    const date = now.toLocaleDateString();
+    const time = now.toLocaleTimeString();
+
+    function loadMessages() {
+        chatbox.innerHTML = "";
+
+        const userMessages = communication.filter(m =>
+            (m.to === currentUser && m.from === activeChatUser) ||
+            (m.to === activeChatUser && m.from === currentUser)
+        );
+        // console.log(userMessages);
+
+        userMessages.forEach((m) => {
+            const div = document.createElement("div")
+            div.className = "pick"
+            if (m.from === currentUser) {
+                div.classList.add("send")
+                div.innerHTML = `${m.text}<small class="time">${time}</small>`
+            } else {
+                div.classList.add("receave")
+                div.innerHTML = ` ${m.text}<small class="time">${time}</small>`
+            }
+            chatbox.appendChild(div)
+        })
+
+    }
+
+    sendBtn.onclick = function (e) {
+        e.preventDefault()
+        if (!currentUser) return alert("login first");
+        if (!activeChatUser) return alert("select a user to chat with")
+        let msg = sendInput.value.trim();
+        // const toUser = receaver.value;
+        // if (!msg || !toUser) return;
+        if (!msg) return;
+
+        communication.push({
+            from: currentUser,
+            to: activeChatUser,
+            text: msg,
+            read: false,
+        });
+
+        saveToLocalStorage()
+        sendInput.value = ""
+        loadMessages()
+        clicktodisplay()
+
+    }
+
+    cancel.onclick= function(){
+        ai_bot.classList.toggle("show")
+    }
+    boti.onclick = function(){
+        ai_bot.classList.toggle("show")
+        botinput.focus()
+    }
+
+
+
+    const responses={
+      "hi": "Hello! How can I help you today?",
+      "hello": "Hi there!",
+      "how are you": "I'm just a bot, but I'm doing fine!",
+      "what is your name": "I'm ChatBot!",
+      "how can i signup": "click on the signup button ontop and create a new account",
+      "bye": "Goodbye! Have a nice day!",
+      "help": "Sure, I'm here to help. What do you need?"
+    }
+
+    function addMessage(text,className){
+      const create = document.createElement("div");
+      create.className =  className;
+      create.textContent = text;
+      botchat1.appendChild(create)
+      botchat1.scrollTo = botchat1.scrollHeight
+    }
+
+    function getBotResponse(userinput){
+        const botinput = userinput.toLowerCase();
+        return responses[botinput] || "Sorry, I don't understand that.";
+    }
+
+    function sendMessage(){
+       const userText = botinput.value;
+       if(!userText) return ;
+
+       addMessage(userText, "user");
+       const botReply = getBotResponse(userText);
+       setTimeout(()=> {
+        addMessage(botReply, "bot")
+       },700)
+
+       botinput.value = ""
+    }
+
+    botbtn.onclick = function(e){
+        e.preventDefault()
+        sendMessage()
+    }
+
+    botinput.addEventListener("keypress", function(e){
+        if(e.key === "Enter"){
+            sendMessage()
+        }
+    })
+
+
+
+
+
+
+
+
+
+</script>
+
+</html>
